@@ -1,6 +1,19 @@
 let graficoStatus = null;
 let graficoTransportadoras = null;
 
+// As cores são vinculadas ao identificador do status, nunca à posição
+// retornada pelo banco de dados. Assim, a ordem do gráfico não altera as cores.
+const CORES_STATUS = {
+    ok: '#22a879',                  // Verde: conferido corretamente
+    cancelado: '#d65b5b',           // Vermelho: cancelado
+    liberado_divergente: '#e0a33b', // Amarelo: liberado com divergência
+    pendente: '#4b83d8',            // Azul: aguardando conferência
+    divergente_peso: '#94a3b8',
+    bloqueado: '#64748b',
+    bloqueado_aprovacao: '#94a3b8',
+    duplicado: '#94a3b8'
+};
+
 function coresDoTema() {
     const estilos = getComputedStyle(document.documentElement);
     return {
@@ -49,7 +62,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 labels: data.graficoStatus.map(s => s.status.toUpperCase()),
                 datasets: [{
                     data: data.graficoStatus.map(s => s.total),
-                    backgroundColor: ['#22a879', '#e0a33b', '#d65b5b', '#4b83d8', '#94a3b8'],
+                    backgroundColor: data.graficoStatus.map(s =>
+                        CORES_STATUS[String(s.status).toLowerCase()] || '#94a3b8'
+                    ),
                     borderColor: cores.superficie,
                     borderWidth: 3,
                     hoverOffset: 6
